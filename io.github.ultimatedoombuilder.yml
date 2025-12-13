@@ -1,0 +1,35 @@
+id: io.github.ultimatedoombuilder
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+command: builder
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+ - org.freedesktop.Sdk.Extension.mono6
+finish-args:
+  - --env=PATH=/app/bin:/usr/bin:/usr/lib/sdk/mono6/bin
+  - --socket=wayland
+  - --socket=x11
+  - --socket=pulseaudio
+  - --share=ipc             # Needed for X11 support
+  - --device=dri
+modules: 
+  - name: libgdiplus
+    sources:
+      - type: archive
+        url: https://dl.winehq.org/mono/sources/libgdiplus/libgdiplus-6.2.tar.gz
+        sha512: 7e7d37f2de8e89da62af642be3d308b5208f4478799b9442054e0c5d3d6d9a6486cf539d72e7201cc7878e302d6aacb5b34cfbf79b71c937d8fc4d74da427b03
+  - name: mono
+    buildsystem: simple
+    build-commands:
+      - /usr/lib/sdk/mono6/install.sh
+      - cp -ar /usr/lib/sdk/mono6/lib/mono/gac/System.Windows.Forms /app/lib/mono/gac/
+      - cp -ar /usr/lib/sdk/mono6/lib/mono/gac/System.Drawing /app/lib/mono/gac/
+      - cp -ar /usr/lib/sdk/mono6/lib/mono/gac/System.Data /app/lib/mono/gac/
+  - name: build
+    buildsystem: simple
+    build-commands:
+      - export PATH=$PATH:/usr/lib/sdk/mono6/bin && make BUILDTYPE=Debug
+      - cp -ar Build/* /app/bin/
+    sources:
+      - type: git
+        url: https://github.com/UltimateDoomBuilder/UltimateDoomBuilder
